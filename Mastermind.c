@@ -151,15 +151,12 @@ void elimin_cand(char* S){
 }
 
 char* combinaison(int ind){ //determine une combinaison a partir un indice
-    int un = ind%6;
-    int deux = ind/6;
-    int trois = ind/(6*6);
-    int quatre = ind/(6*6*6);
-    char* C[4]={};
-    C[0]= quatre;
-    C[1]= trois;
-    C[2]= deux;
-    C[3]= un;
+    char* C = malloc(PIN + 1);
+    for (int i = PIN - 1; i >= 0; i--) {
+        C[i] = '0' + ind % VALUE;
+        ind /= VALUE;
+    }
+    C[PIN] = '\0';
     return C;
 }
 
