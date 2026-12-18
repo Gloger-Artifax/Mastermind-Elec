@@ -1,0 +1,277 @@
+/*
+ * NUMP1 - Projet Mastermind
+ * Base de code fournie
+ *
+ * Compilation : gcc -Wall -o mastermind mastermind.c
+ * Utilisation : ./mastermind              (propositions au clavier)
+ *               ./mastermind game_1.txt   (deroule lu depuis un fichier)
+ */
+ 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+//Can be modified
+#define VALUE    6
+#define PIN      4
+#define CHANCES  12
+
+void compute_result(char* solution, char* proposition, char* result) {
+    int X_amount = 0;
+    int ignore[PIN] = {};
+    int used[PIN] = {};
+    int O_amount = 0;
+    for (int i=0; i<PIN; i++) {
+        if (solution[i] == proposition[i]) {
+            X_amount += 1;
+            ignore[i] = 1;
+        }
+    }
+    for (int i=0; i<PIN; i++) {
+        if (ignore[i] == 0) {
+            for (int j=0; j<PIN; j++) {
+                if (!ignore[j] && !used[j] && solution[j] == proposition[i]) {
+                    O_amount += 1;
+                    used[j] = 1;
+                    break;
+                }
+            }
+        }
+    }
+    for (int i=0; i<PIN; i++) {
+        if (X_amount != 0) {
+            result[i] = 'X';
+            X_amount -= 1;
+        }
+        else if (O_amount != 0) {
+            result[i] = 'O';
+            O_amount -= 1;
+        }
+        else {
+            result[i] = '_';
+        }
+    }
+    result[PIN] = '\0';
+}
+
+
+void verif_proposition(FILE* input, char* proposition) {
+    int proposition_invalide = 1;
+    while (proposition_invalide) {
+        if (fscanf(input, "%s", proposition) != 1) {
+            break;
+        }
+        proposition_invalide = 0;
+        if (proposition[PIN] != '\0') {
+                printf("Proposition invalide, veuillez entrer une nouvelle proposition :");
+                proposition_invalide = 1;
+                continue;
+        }
+        printf("Proposition :%s\n", proposition);
+        for (int j = 0; j < PIN; j++) {
+            if (proposition[j] < 48 || proposition[j] > VALUE + 48) {
+                printf("Proposition invalide, veuillez entrer une nouvelle proposition : ");
+                proposition_invalide = 1;
+                break;
+            }
+        }
+    }
+    return;
+}
+
+void machine_random(char* solution, char* proposition, char* result){
+    int essaie = CHANCES;
+    while(essaie!=0){
+        for(int i=0; i<PIN;i++){
+            int x = rand()%VALUE;
+            proposition[i]='0'+x;
+        }
+        proposition[PIN] = '\0';
+        compute_result(solution,proposition,result);
+        if(strcmp(result, "XXXX") == 0){
+            printf("gagné en : %d coups", CHANCES - essaie);
+        }
+        essaie-=1;
+    }
+}
+
+int compute_score(char* S,char* P) {
+    int X_amount = 0;
+    int O_amount = 0;
+    char* result;
+    compute_result(S,P,result);
+    for (int i=0; i<PIN; i++) {
+        if (result[i] == 'X') {
+            X_amount += 1;
+        }
+        else if (result[i] == 'O') {
+            O_amount += 1;
+        }
+    }
+    return 10*X_amount + O_amount;
+}
+
+void elimin_cand(char* S){
+    int taille=VALUE;
+    for(int i=0; i<PIN-1;i++){
+        taille = taille*VALUE; // on définit la taille de CAND
+    }
+    char CAND[taille]={}; // oninitialise la taille du tableau
+    for(int j=0;j<taille;j++){
+        CAND[j]=1; //on initialise chaque valeur a 1
+    }
+    char P[PIN]={};
+    srand(time(NULL)); // Proposition aléatoire
+    for(int i=0; i<PIN;i++){
+        int x = rand()%VALUE;
+        P[i]=x;
+    }
+    int s=compute_score(S,P);
+    int essaie=1;
+    char C="0000";
+    while(s!=40 && essaie< CHANCES){
+        for(int i=0;i<taille;i++){ // on met a 0 les candidats éliminés
+            C = combinaison(i);
+            if(compute_score(C,P)!=s){
+                CAND[i]=0;
+            }
+        srand(time(NULL));
+        for(int j=0;j<taille;j++){ // on determine le nouveau P
+            if(CAND[j]!=0){
+                for(int k=0;k<4;k++){
+                    P[k]=combinaison(j)[k];
+                }
+            }
+        }
+        s=compute_score(S,P);
+        essaie+=1;
+        }
+    }
+}
+
+char* combinaison(int ind){ //determine une combinaison a partir un indice
+    int un = ind%6;
+    int deux = ind/6;
+    int trois = ind/(6*6);
+    int quatre = ind/(6*6*6);
+    char* C[4]={};
+    C[0]= quatre;
+    C[1]= trois;
+    C[2]= deux;
+    C[3]= un;
+    return C;
+}
+
+int max_ligne(int* TAB, int ligne) {
+        int max = 0;
+        for (int j = 0; j < 41; j++) {
+            if (*(TAB + ligne + j) >= max) {
+                max = *(TAB + ligne + j);
+            }
+        }
+        return max;
+}
+
+int indice_min(int* TAB) {
+    int val_min = *(TAB);
+    int indice_min = 0;
+    for (int i = 1; i < pow(VALUE,PIN); i++) {
+        if (*(TAB + i) < val_min) {
+            indice_min = i;
+        }
+    }
+    return indice_min;
+}
+
+char* machine_optimal(char* CAND){
+    int TAB[power(VALUE,PIN)*41] = {};
+    for (int i = 0; i < pow(VALUE,PIN); i++) {
+        for (int j = 0; j < pow(VALUE,PIN); j++) {
+            if (CAND[j] == 1) {
+                int S = compute_score(combinaison(i),combinaison(j));
+                *(TAB + i + S) = *(TAB + i + S) + 1;
+            }
+        }
+    }
+    int MAX[power(VALUE,PIN)*41] = {};
+    for (int i = 0; i < pow(VALUE,PIN); i++) {
+        MAX[i] = max_ligne(TAB,i);
+    }
+    return combinaison(indice_min(MAX));
+}
+
+int power(int nombre,int puissance) {
+    for (int i=0;i<puissance;i++) {
+        nombre = nombre * nombre;
+    }
+    return nombre;
+}
+
+int main(int argc, char* argv[]) {
+    srand(time(NULL));
+    char solution[PIN+1] = "";
+    char proposition[PIN+1] = "";
+    char result[PIN+1] = ""; // ex : "XO__" (X, then the O, then the _)
+    FILE* input = stdin; //read on standard input (keyboard)
+    
+    if (argc > 1) { //If filename specified
+        input = fopen(argv[1],"r");
+        if (!input) {
+            printf("File incorrect %s\n", argv[1]);
+            return 1;
+        }
+    }
+    
+    // Génère une solution aléatoire
+    if (argc > 1) {
+        fscanf(input, "%s", solution);
+        printf("Solution (file) : %s\n", solution);
+    }
+    else {
+        for (int i = 0; i < PIN; i++) {
+            solution[i] = '0' + rand() % (VALUE + 1);
+            solution[PIN] = '\0';
+        }
+    }
+
+    // TODO 2.3 : what happen if the line has more than PIN characters?
+    printf("%s\n",solution);
+
+    machine_random(solution, proposition, result);
+
+    for (int i=0; i<CHANCES; i++) {
+        
+        // vérifie l'entrée de l'utilisateur
+
+        verif_proposition(input, proposition);
+
+        if (argc > 1) {
+            //Read from file
+            if (fscanf(input, "%s", result) != 1) {
+                break;
+            }
+            printf("Result (file) : %s\n", result);
+        }
+        else {
+            char* result;
+        }
+
+        // donne le résultat de la proposition
+
+        compute_result(solution, proposition, result);
+
+        // vérifie si gagné !
+
+        if (strcmp(result, "XXXX") == 0){
+            printf("You Won !");
+            break;
+        }
+        printf("%s\n", result);
+    }
+
+    if (argc>1) {
+        fclose(input);
+    }
+    return 0;
+}
