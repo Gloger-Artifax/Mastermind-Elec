@@ -1,0 +1,8 @@
+{
+    "gitdoc.enabled": false,
+    "gitdoc.autoCommitDelay": 30000,
+    "gitdoc.autoPush": "afterDelay",
+    "gitdoc.autoPull": "afterDelay",
+    "gitdoc.autoPullDelay": 60000,
+    "gitdoc.pullOnOpen": true
+}
