@@ -173,7 +173,7 @@ int max_ligne(int* TAB, int ligne) {
 int indice_min(int* TAB) {
     int val_min = *(TAB);
     int indice_min = 0;
-    for (int i = 1; i < pow(VALUE,PIN); i++) {
+    for (int i = 1; i < power(VALUE,PIN); i++) {
         if (*(TAB + i) < val_min) {
             indice_min = i;
         }
@@ -183,8 +183,8 @@ int indice_min(int* TAB) {
 
 char* machine_optimal(char* CAND){
     int TAB[power(VALUE,PIN)*41] = {};
-    for (int i = 0; i < pow(VALUE,PIN); i++) {
-        for (int j = 0; j < pow(VALUE,PIN); j++) {
+    for (int i = 0; i < power(VALUE,PIN); i++) {
+        for (int j = 0; j < power(VALUE,PIN); j++) {
             if (CAND[j] == 1) {
                 int S = compute_score(combinaison(i),combinaison(j));
                 *(TAB + i + S) = *(TAB + i + S) + 1;
@@ -192,7 +192,7 @@ char* machine_optimal(char* CAND){
         }
     }
     int MAX[power(VALUE,PIN)*41] = {};
-    for (int i = 0; i < pow(VALUE,PIN); i++) {
+    for (int i = 0; i < power(VALUE,PIN); i++) {
         MAX[i] = max_ligne(TAB,i);
     }
     return combinaison(indice_min(MAX));
