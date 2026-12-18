@@ -17,6 +17,8 @@
 #define PIN      4     
 #define CHANCES  12    
 
+int power(int nombre,int puissance);
+
 void compute_result(char* solution, char* proposition, char* result) {
     int X_amount = 0;
     int ignore[PIN] = {};
