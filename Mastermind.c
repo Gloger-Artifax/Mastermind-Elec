@@ -116,7 +116,7 @@ int compute_score(char* S,char* P) {
     return 10*X_amount + O_amount;
 }
 
-void elimin_cand(char* S){
+char* elimin_cand(char* S){
     int taille=VALUE;
     for(int i=0; i<PIN-1;i++){
         taille = taille*VALUE; // on définit la taille de CAND
@@ -153,6 +153,7 @@ void elimin_cand(char* S){
         essaie+=1;
         }
     }
+    return CAND;
 }
 
 char* combinaison(int ind){ //determine une combinaison a partir un indice
@@ -241,6 +242,8 @@ int main(int argc, char* argv[]) {
     printf("%s\n",solution);
 
     machine_random(solution, proposition, result);
+ 
+    //printf("%d", elimin_cand(solution));
 
     for (int i=0; i<CHANCES; i++) {
         
