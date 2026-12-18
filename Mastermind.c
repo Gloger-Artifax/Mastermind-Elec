@@ -121,15 +121,15 @@ void elimin_cand(char* S){
     for(int i=0; i<PIN-1;i++){
         taille = taille*VALUE; // on définit la taille de CAND
     }
-    char* CAND[taille]={}; // oninitialise la taille du tableau
+    int CAND[taille]={}; // oninitialise la taille du tableau
     for(int j=0;j<taille;j++){
-        *(CAND +j)=1; //on initialise chaque valeur a 1
+        CAND[j]=1; //on initialise chaque valeur a 1
     }
     char* P[PIN]={};
     srand(time(NULL)); // Proposition aléatoire 
     for(int i=0; i<PIN;i++){
         int x = rand()%VALUE;
-        *(P+i)=x;
+        *(P+i)=combinaison(x);
     }
     int s=compute_score(S,P);
     int essaie=1;
@@ -142,9 +142,10 @@ void elimin_cand(char* S){
             }
         srand(time(NULL));
         for(int j=0;j<taille;j++){ // on determine le nouveau P
+            char* Cb = combinaison(j);
             if(CAND[j]!=0){
                 for(int k=0;k<4;k++){
-                    P[k]=combinaison(j)[k];
+                    *P[k] = Cb[k];
                 }
             }
         }
