@@ -19,6 +19,8 @@
 
 int power(int nombre,int puissance);
 
+char* combinaison(int ind);
+
 void compute_result(char* solution, char* proposition, char* result) {
     int X_amount = 0;
     int ignore[PIN] = {};
@@ -119,19 +121,19 @@ void elimin_cand(char* S){
     for(int i=0; i<PIN-1;i++){
         taille = taille*VALUE; // on définit la taille de CAND
     }
-    char CAND[taille]={}; // oninitialise la taille du tableau
+    char* CAND[taille]={}; // oninitialise la taille du tableau
     for(int j=0;j<taille;j++){
-        CAND[j]=1; //on initialise chaque valeur a 1
+        *(CAND +j)=1; //on initialise chaque valeur a 1
     }
-    char P[PIN]={};
+    char* P[PIN]={};
     srand(time(NULL)); // Proposition aléatoire 
     for(int i=0; i<PIN;i++){
         int x = rand()%VALUE;
-        P[i]=x;
+        *(P+i)=x;
     }
     int s=compute_score(S,P);
     int essaie=1;
-    char C="0000";
+    char* C="0000";
     while(s!=40 && essaie< CHANCES){
         for(int i=0;i<taille;i++){ // on met a 0 les candidats éliminés
             C = combinaison(i);
