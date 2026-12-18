@@ -13,9 +13,9 @@
 #include <time.h>
 
 //Can be modified
-#define VALUE    6
-#define PIN      4
-#define CHANCES  12
+#define VALUE    6    
+#define PIN      4     
+#define CHANCES  12    
 
 void compute_result(char* solution, char* proposition, char* result) {
     int X_amount = 0;
@@ -122,7 +122,7 @@ void elimin_cand(char* S){
         CAND[j]=1; //on initialise chaque valeur a 1
     }
     char P[PIN]={};
-    srand(time(NULL)); // Proposition aléatoire
+    srand(time(NULL)); // Proposition aléatoire 
     for(int i=0; i<PIN;i++){
         int x = rand()%VALUE;
         P[i]=x;
