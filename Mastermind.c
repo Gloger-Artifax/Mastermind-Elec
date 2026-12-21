@@ -17,9 +17,15 @@
 #define PIN      4     
 #define CHANCES  12    
 
+// Déclaration des fonctions appelées avant d'être défini
+
 int power(int nombre,int puissance);
 
 char* combinaison(int ind);
+
+char* machine_optimal(int* CAND);
+
+// Donne le résulatat de la proposition au jeu du Mastermind
 
 void compute_result(char* solution, char* proposition, char* result) {
     int X_amount = 0;
@@ -59,6 +65,7 @@ void compute_result(char* solution, char* proposition, char* result) {
     result[PIN] = '\0';
 }
 
+// Vérifie si les entrées de l'utilisateur sont correctes
 
 void verif_proposition(FILE* input, char* proposition) {
     int proposition_invalide = 1;
@@ -84,6 +91,8 @@ void verif_proposition(FILE* input, char* proposition) {
     return;
 }
 
+// Propose des valeurs aléatoire de proposition au jeu du Mastermind
+
 void machine_random(char* solution, char* proposition, char* result){
     int essaie = CHANCES;
     while(essaie!=0){
@@ -100,10 +109,12 @@ void machine_random(char* solution, char* proposition, char* result){
     }
 }
 
+// Calcul le score d'une proposition par rapport à la solution au jeu du Mastermind
+
 int compute_score(char* S,char* P) {
     int X_amount = 0;
     int O_amount = 0;
-    char* result = malloc(4*sizeof(char));
+    char* result = malloc((PIN+1)*sizeof(char));
     compute_result(S,P,result);
     for (int i=0; i<PIN; i++) {
         if (result[i] == 'X') {
@@ -117,11 +128,10 @@ int compute_score(char* S,char* P) {
     return 10*X_amount + O_amount;
 }
 
+// élimine les candidats/propositions par l'algorithme de la question 3.2.2 et 3.3.3
+
 char* machine_eliminate(char* S){
-    int taille=VALUE;
-    for(int i=0; i<PIN-1;i++){
-        taille = taille*VALUE;           // on définit la taille de CAND
-    }
+    int taille=power(VALUE,PIN);        // on définit la taille de CAND
     int CAND[taille]={};                // oninitialise la taille du tableau
     for(int j=0;j<taille;j++){
         CAND[j]=1;                      //on initialise chaque valeur a 1
@@ -139,12 +149,16 @@ char* machine_eliminate(char* S){
             }
             free(C);
         }
-        for(int j=0;j<taille;j++){      // on determine le nouveau P
+        /*for(int j=0;j<taille;j++){      // on determine le nouveau P Q3.2.2
             if(CAND[j]!=0){
+                free(P);
                 P = combinaison(j);
                 break;
             }
-        }
+        }*/
+        free(P);
+        P = machine_optimal(CAND);             // on determine le nouveau P Q3.2.3
+        printf("%s",P);
         s=compute_score(S,P);
         essaie+=1;
         printf("%d\n",s!=40 && essaie< CHANCES);
@@ -155,53 +169,84 @@ char* machine_eliminate(char* S){
     else {return NULL;}
 }
 
-char* combinaison(int ind){ //determine une combinaison a partir un indice
+// Determine une combinaison a partir d'un indice
+
+char* combinaison(int indice){                     
     char* C = malloc(PIN + 1);
     for (int i = PIN - 1; i >= 0; i--) {
-        C[i] = '0' + ind % VALUE;
-        ind /= VALUE;
+        C[i] = '0' + indice % VALUE;
+        indice /= VALUE;
     }
     C[PIN] = '\0';
     return C;
 }
 
+// Détermine le maximum de la ligne "ligne" du tableau "TAB" 
+
 int max_ligne(int* TAB, int ligne) {
         int max = 0;
         for (int j = 0; j < 41; j++) {
-            if (*(TAB + ligne + j) >= max) {
-                max = *(TAB + ligne + j);
+            if (*(TAB + ligne*41 + j) >= max) {
+                max = *(TAB + ligne*41 + j);
             }
         }
         return max;
 }
+
+// Détermine l'indice du minimum du tableau "TAB"
 
 int indice_min(int* TAB) {
     int val_min = *(TAB);
     int indice_min = 0;
     for (int i = 1; i < power(VALUE,PIN); i++) {
         if (*(TAB + i) < val_min) {
+            val_min = *(TAB + i);
             indice_min = i;
         }
     }
     return indice_min;
 }
 
-char* machine_optimal(char* CAND){
+// Détermine le futur candidat optimal pour réduire le nombre d'essaidans le fonction machine_eliminate
+
+char* machine_optimal(int* CAND){
+
+    // Renvoie C si un seul candidat restant
+
+    int nb_un = 0;
+    int index = 0;
+    for (int i =0; i<power(VALUE,PIN); i++){
+        if (*(CAND + i) == 1) {
+            nb_un += 1;
+            index = i;
+        }
+    }
+    if (nb_un == 1) {
+        return combinaison(index);
+    }
+
+
     int TAB[power(VALUE,PIN)*41] = {};
     for (int i = 0; i < power(VALUE,PIN); i++) {
         for (int j = 0; j < power(VALUE,PIN); j++) {
             if (CAND[j] == 1) {
-                int S = compute_score(combinaison(i),combinaison(j));
-                *(TAB + i + S) = *(TAB + i + S) + 1;
+                char* a = combinaison(i);
+                char* b = combinaison(j);
+                int S = compute_score(a,b);
+                *(TAB + i*41 + S) = *(TAB + i*41 + S) + 1;      // Incrémente le nombre de candidats donnant le score S si on joue la combinaison i
+                free(a);
+                free(b);
             }
         }
     }
     int MAX[power(VALUE,PIN)*41] = {};
     for (int i = 0; i < power(VALUE,PIN); i++) {
-        MAX[i] = max_ligne(TAB,i);
+        MAX[i] = max_ligne(TAB,i);                              // retroune le maximum de chaque ligne
     }
     return combinaison(indice_min(MAX));
 }
+
+// Renvoie "nombre" à la puiissance "puissance"
 
 int power(int nombre,int puissance) {
     int r = 1;
@@ -215,10 +260,10 @@ int main(int argc, char* argv[]) {
     srand(time(NULL));
     char solution[PIN+1] = "";
     char proposition[PIN+1] = "";
-    char result[PIN+1] = ""; // ex : "XO__" (X, then the O, then the _)
-    FILE* input = stdin; //read on standard input (keyboard)
+    char result[PIN+1] = "";
+    FILE* input = stdin;                                //read on standard input (keyboard)
     
-    if (argc > 1) { //If filename specified
+    if (argc > 1) {                                     //If filename specified
         input = fopen(argv[1],"r");
         if (!input) {
             printf("File incorrect %s\n", argv[1]);
@@ -227,13 +272,14 @@ int main(int argc, char* argv[]) {
     }
     
     // Génère une solution aléatoire
+
     if (argc > 1) {
         fscanf(input, "%s", solution);
         printf("Solution (file) : %s\n", solution);
     }
     else {
         for (int i = 0; i < PIN; i++) {
-            solution[i] = '0' + rand() % (VALUE + 1);
+            solution[i] = '0' + rand() % VALUE;
             solution[PIN] = '\0';
         }
     }
@@ -243,13 +289,15 @@ int main(int argc, char* argv[]) {
     int Mode_de_jeu = 2;
 
     while (Mode_de_jeu != 1 && Mode_de_jeu != 0) {
-        printf("jouer (0), laisser l'ordinateur jouer (1) : ");
+        printf("jouer (0), laisser l'ordinateur jouer (1) : "); // Détermine le mode de jeu
         fscanf(input, "%d", &Mode_de_jeu);
     }
 
     if (Mode_de_jeu != 0) {
-        //machine_random(solution, proposition, result);        //proposition aléatoire
-        printf("%s\n",machine_eliminate(solution));             // proposition suivant l'algorithme question 3.2.2 et 3.2.3
+        //machine_random(solution, proposition, result);        // proposition aléatoire
+        char* machine_solution = machine_eliminate(solution);
+        printf("%s\n",machine_solution);                        // proposition suivant l'algorithme question 3.2.2 et 3.2.3
+        free(machine_solution);
         return 0;
     } 
 
