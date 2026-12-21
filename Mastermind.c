@@ -103,7 +103,7 @@ void machine_random(char* solution, char* proposition, char* result){
 int compute_score(char* S,char* P) {
     int X_amount = 0;
     int O_amount = 0;
-    char* result;
+    char* result = malloc(4*sizeof(char));
     compute_result(S,P,result);
     for (int i=0; i<PIN; i++) {
         if (result[i] == 'X') {
@@ -113,47 +113,46 @@ int compute_score(char* S,char* P) {
             O_amount += 1;
         }
     }
+    free(result);
     return 10*X_amount + O_amount;
 }
 
-char* elimin_cand(char* S){
+char* machine_eliminate(char* S){
     int taille=VALUE;
     for(int i=0; i<PIN-1;i++){
-        taille = taille*VALUE; // on définit la taille de CAND
+        taille = taille*VALUE;           // on définit la taille de CAND
     }
-    int CAND[taille]={}; // oninitialise la taille du tableau
+    int CAND[taille]={};                // oninitialise la taille du tableau
     for(int j=0;j<taille;j++){
-        CAND[j]=1; //on initialise chaque valeur a 1
+        CAND[j]=1;                      //on initialise chaque valeur a 1
     }
-    char* P[PIN]={};
-    srand(time(NULL)); // Proposition aléatoire 
-    for(int i=0; i<PIN;i++){
-        int x = rand()%VALUE;
-        *(P+i)=combinaison(x);
-    }
+    srand(time(NULL));                  // Proposition aléatoire 
+    int x = rand()%power(VALUE,PIN);
+    char* P = combinaison(x);
     int s=compute_score(S,P);
     int essaie=1;
-    char* C="0000";
     while(s!=40 && essaie< CHANCES){
-        for(int i=0;i<taille;i++){ // on met a 0 les candidats éliminés
-            C = combinaison(i);
+        for(int i=0;i<taille;i++){      // on met a 0 les candidats éliminés
+            char* C = combinaison(i);
             if(compute_score(C,P)!=s){
                 CAND[i]=0;
             }
-        srand(time(NULL));
-        for(int j=0;j<taille;j++){ // on determine le nouveau P
-            char* Cb = combinaison(j);
+            free(C);
+        }
+        for(int j=0;j<taille;j++){      // on determine le nouveau P
             if(CAND[j]!=0){
-                for(int k=0;k<4;k++){
-                    *P[k] = Cb[k];
-                }
+                P = combinaison(j);
+                break;
             }
         }
         s=compute_score(S,P);
         essaie+=1;
-        }
+        printf("%d\n",s!=40 && essaie< CHANCES);
     }
-    return CAND;
+    if (s == 40) {
+        return P;
+    }
+    else {return NULL;}
 }
 
 char* combinaison(int ind){ //determine une combinaison a partir un indice
@@ -205,10 +204,11 @@ char* machine_optimal(char* CAND){
 }
 
 int power(int nombre,int puissance) {
+    int r = 1;
     for (int i=0;i<puissance;i++) {
-        nombre = nombre * nombre;
+        r = r * nombre;
     }
-    return nombre;
+    return r;
 }
 
 int main(int argc, char* argv[]) {
@@ -238,12 +238,20 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    // TODO 2.3 : what happen if the line has more than PIN characters?
-    printf("%s\n",solution);
+    printf("solution : %s\n",solution);
 
-    machine_random(solution, proposition, result);
- 
-    //printf("%d", elimin_cand(solution));
+    int Mode_de_jeu = 2;
+
+    while (Mode_de_jeu != 1 && Mode_de_jeu != 0) {
+        printf("jouer (0), laisser l'ordinateur jouer (1) : ");
+        fscanf(input, "%d", &Mode_de_jeu);
+    }
+
+    if (Mode_de_jeu != 0) {
+        //machine_random(solution, proposition, result);        //proposition aléatoire
+        printf("%s\n",machine_eliminate(solution));             // proposition suivant l'algorithme question 3.2.2 et 3.2.3
+        return 0;
+    } 
 
     for (int i=0; i<CHANCES; i++) {
         
