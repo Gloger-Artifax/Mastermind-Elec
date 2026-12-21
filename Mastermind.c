@@ -314,9 +314,6 @@ int main(int argc, char* argv[]) {
             }
             printf("Result (file) : %s\n", result);
         }
-        else {
-            char* result;
-        }
 
         // donne le résultat de la proposition
 
@@ -325,7 +322,7 @@ int main(int argc, char* argv[]) {
         // vérifie si gagné !
 
         if (strcmp(result, "XXXX") == 0){
-            printf("You Won !");
+            printf("You Won !\n");
             break;
         }
         printf("%s\n", result);
